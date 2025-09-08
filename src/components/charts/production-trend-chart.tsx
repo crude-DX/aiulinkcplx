@@ -16,6 +16,8 @@ import {
   ChartLegendContent,
   ChartConfig,
 } from "@/components/ui/chart";
+import React from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const chartData = Array.from({ length: 30 }, (_, i) => {
   const date = new Date();
@@ -41,10 +43,29 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ProductionTrendChart() {
+  const [width, setWidth] = React.useState(0);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (containerRef.current) {
+        setWidth(containerRef.current.offsetWidth);
+      }
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   return (
-    <div className="h-80 w-full">
+    <div className="h-80 w-full" ref={containerRef}>
       <ChartContainer config={chartConfig}>
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer key={width} width="100%" height="100%">
           <LineChart data={chartData} margin={{ right: 16, left: -16 }}>
             <CartesianGrid vertical={false} />
             <XAxis

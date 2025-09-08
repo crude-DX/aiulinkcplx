@@ -7,6 +7,8 @@ import {
   ChartTooltipContent,
   ChartConfig,
 } from "@/components/ui/chart";
+import React from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const chartData = [
   { name: "Plan CM", value: 1200 },
@@ -72,10 +74,29 @@ const CustomBar = (props: any) => {
 };
 
 export default function CmVarianceWaterfall() {
+  const [width, setWidth] = React.useState(0);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
+
+  React.useEffect(() => {
+    const handleResize = () => {
+      if (containerRef.current) {
+        setWidth(containerRef.current.offsetWidth);
+      }
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   return (
-    <div className="h-80 w-full">
+    <div className="h-80 w-full" ref={containerRef}>
       <ChartContainer config={chartConfig}>
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer key={width} width="100%" height="100%">
           <BarChart data={processedData}>
             <XAxis
               dataKey="name"
