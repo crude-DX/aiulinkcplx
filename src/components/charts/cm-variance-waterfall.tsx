@@ -45,6 +45,12 @@ const processedData = chartData.map((entry, index) => {
   return { ...entry, value, range };
 });
 
+const allValues = processedData.flatMap((d) => d.range);
+const yAxisDomain = [
+  Math.min(...allValues, 0) - 100,
+  Math.max(...allValues, 0) + 100,
+];
+
 const chartConfig = {
   value: {
     label: "CM ($K)",
@@ -80,6 +86,8 @@ export default function CmVarianceWaterfall() {
             <YAxis
               tick={{ fill: "hsl(var(--foreground))", fontSize: 12 }}
               unit="K"
+              domain={yAxisDomain}
+              allowDataOverflow={false}
             />
             <ChartTooltip
               content={
@@ -88,7 +96,7 @@ export default function CmVarianceWaterfall() {
                     if (props.payload.name === 'Plan CM' || props.payload.name === 'Actual CM') {
                       return [`$${props.payload.value}K`, name]
                     }
-                    return [`${value >= 0 ? '+' : ''}$${props.payload.value}K`, name]
+                    return [`${props.payload.value >= 0 ? '+' : ''}$${props.payload.value}K`, name]
                   }}
                 />
               }
